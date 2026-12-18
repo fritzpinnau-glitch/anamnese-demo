@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Musterpraxis – Digitaler Anamnesebogen (Demo)</title>
+  <style>
+    :root {
+      --cyan: #00aeef;
+      --cyan-dark: #0092cc;
+      --cyan-soft: #eef9fe;
+      --navy: #2e346e;
+      --text: #1e2430;
+      --muted: #5a6475;
+      --border: #d8e0e8;
+      --bg: #f4f7fa;
+      --card: #ffffff;
+      --danger: #c62828;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 14px 56px;
+    }
+
+    /* Header with original PDF logo */
+    .brand-header {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 26px 22px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      border-top: 4px solid var(--cyan);
+    }
+
+    .brand-logo {
+      max-width: 260px;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .brand-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 10px 0 0;
+      letter-spacing: 0.01em;
+    }
+
+    .doc-title {
+      margin: 12px 0 0;
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--navy);
+      letter-spacing: 0.02em;
+    }
+
+    /* Cards with Navy Left Accent Bar (CI) */
+    .section-card {
+      background: var(--card);
+      border-radius: 8px;
+      border-left: 4px solid var(--navy);
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .section-card h2 {
+      margin: 0 0 14px;
+      font-size: 1.06rem;
+      color: var(--navy);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .intro-text {
+      font-size: 0.94rem;
+      color: var(--text);
+      margin: 0;
+    }
+
+    /* Concise Patient Hint */
+    .patient-hint {
+      background: var(--cyan-soft);
+      border: 1px solid #bce6f9;
+      border-radius: 8px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: var(--navy);
+    }
+
+    .patient-hint p {
+      margin: 4px 0 0;
+      color: var(--text);
+    }
+
+    /* Form Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 16px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="tel"],
+    input[type="email"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 174, 239, 0.15);
+    }
+
+    /* Inline Option Chips */
+    .option-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-top: 4px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .chip input[type="radio"],
+    .chip input[type="checkbox"] {
+      accent-color: var(--cyan);
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+    }
+
+    /* Yes/No Medical Questions */
+    .q-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .q-item {
+      padding: 11px 0;
+      border-bottom: 1px solid #edf1f5;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .q-item:last-child {
+      border-bottom: none;
+    }
+
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .q-text {
+      font-size: 0.93rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .yn-group {
+      display: inline-flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .yn-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--muted);
+      background: #fff;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .yn-btn input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .yn-btn.active-ja {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .yn-btn.active-nein {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    .q-detail {
+      display: none;
+      padding: 9px 12px;
+      background: var(--cyan-soft);
+      border-radius: 6px;
+      border-left: 3px solid var(--cyan);
+    }
+
+    .q-detail.visible {
+      display: block;
+    }
+
+    /* Info / Consent Boxes */
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 0.87rem;
+      color: #364152;
+      margin-bottom: 12px;
+    }
+
+    .info-box strong {
+      color: var(--navy);
+    }
+
+    .consent-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.9rem;
+      background: var(--cyan-soft);
+      border: 1px solid #bce6f9;
+      border-radius: 6px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .consent-check input {
+      accent-color: var(--cyan);
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Actions */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      flex: 1 1 200px;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 7px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--cyan);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--cyan-dark);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--navy);
+      border: 1px solid var(--navy);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* Result / QR Display Panel */
+    #resultPanel {
+      display: none;
+      border-left-color: var(--cyan);
+      border-top: 4px solid var(--cyan);
+      text-align: center;
+    }
+
+    #resultPanel.visible {
+      display: block;
+    }
+
+    .qr-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      border: 2px solid var(--navy);
+      border-radius: 10px;
+      background: #fff;
+      margin: 10px auto 14px;
+      max-width: 100%;
+    }
+
+    #qrPlaceholderSvg {
+      width: 210px;
+      height: 210px;
+      display: block;
+    }
+
+    .qr-caption {
+      font-size: 0.88rem;
+      color: var(--navy);
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    details.tech-details {
+      text-align: left;
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      background: #f8fafc;
+    }
+
+    details.tech-details summary {
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    pre.json-out {
+      background: #141926;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      overflow-x: auto;
+      max-height: 200px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin-top: 8px;
+    }
+
+    .meta-line {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin: 6px 0 0;
+    }
+
+
+    /* Fullscreen QR Zoom Overlay */
+    .qr-box {
+      cursor: zoom-in;
+      position: relative;
+    }
+
+    .qr-zoom-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .qr-zoom-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(15, 20, 34, 0.94);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .qr-zoom-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .qr-zoom-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 22px;
+      max-width: min(92vw, 92vh);
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      transform: scale(0.35);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .qr-zoom-overlay.open .qr-zoom-card {
+      transform: scale(1);
+    }
+
+    .qr-zoom-qr svg {
+      width: min(74vw, 62vh);
+      height: min(74vw, 62vh);
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+    }
+
+    .qr-zoom-caption {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--navy);
+      text-align: center;
+    }
+
+    .qr-zoom-close {
+      margin-top: 16px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .qr-zoom-close:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* Confirmation Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 25, 38, 0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 10px;
+      max-width: 420px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+      border-top: 4px solid var(--danger);
+    }
+
+    .modal-box h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      color: var(--navy);
+    }
+
+    .modal-box p {
+      margin: 0 0 18px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 22px;
+    }
+
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .q-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <!-- Brand Header with exact logo from PDF -->
+    <header class="brand-header">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 56" width="240" height="48" role="img" aria-label="Musterpraxis Demo">
+  <rect x="4" y="6" width="44" height="44" rx="10" fill="#00aeef"/>
+  <path d="M26 16v24M14 28h24" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <text x="60" y="26" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#2e346e">MUSTERPRAXIS</text>
+  <text x="60" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#5a6475" letter-spacing="0.06em">DEMO-ANAMNESE (QR)</text>
+</svg>
+      <p class="brand-sub">Musterpraxis &bull; Musterstraße 1 &bull; 90402 Musterstadt (Unverbindliches Funktionsmuster)</p>
+      <div class="doc-title">Anamnesebogen (Muster-Demo)</div>
+    </header>
+
+    <!-- Concise Patient Hint -->
+    <div class="patient-hint">
+      <strong>Digitaler Anamnesebogen</strong>
+      <p>Unverbindliches Funktionsmuster für den Wartebereich: Bitte füllen Sie den Bogen auf Ihrem Smartphone aus und zeigen Sie den erzeugten QR-Code an der Anmeldung vor.</p>
+    </div>
+
+    <form id="anamnesisForm" autocomplete="on">
+      <!-- Intro -->
+      <section class="section-card">
+        <p class="intro-text">
+          <strong>Liebe Patientin, lieber Patient!</strong><br />
+          Damit wir uns vor Ort in Ruhe um Ihr Anliegen kümmern können, bitten wir neben den Angaben zu Ihrer Person um kurze Hinweise zu Ihrem allgemeinen Gesundheitszustand und Ihren Einwilligungen.
+        </p>
+      </section>
+
+      <!-- Stammdaten -->
+      <section class="section-card">
+        <h2>1. Angaben zur Person</h2>
+        <div class="grid">
+          <div>
+            <label class="field-label" for="nachname">Name *</label>
+            <input type="text" id="nachname" name="nachname" autocomplete="family-name" required placeholder="Mustermann" />
+          </div>
+          <div>
+            <label class="field-label" for="vorname">Vorname *</label>
+            <input type="text" id="vorname" name="vorname" autocomplete="given-name" required placeholder="Max" />
+          </div>
+          <div>
+            <label class="field-label" for="geburtsdatum">Geburtsdatum *</label>
+            <input type="date" id="geburtsdatum" name="geburtsdatum" autocomplete="bday" required />
+          </div>
+          <div>
+            <label class="field-label" for="geburtsort">Geburtsland und -ort</label>
+            <input type="text" id="geburtsort" name="geburtsort" autocomplete="off" placeholder="z. B. Deutschland, Musterstadt" />
+          </div>
+          <div class="full">
+            <label class="field-label">Geschlecht</label>
+            <div class="option-row">
+              <label class="chip"><input type="radio" name="geschlecht" value="m" /> männlich</label>
+              <label class="chip"><input type="radio" name="geschlecht" value="w" /> weiblich</label>
+              <label class="chip"><input type="radio" name="geschlecht" value="d" /> divers</label>
+            </div>
+          </div>
+          <div class="full">
+            <label class="field-label" for="strasse">Straße, Hausnummer</label>
+            <input type="text" id="strasse" name="strasse" autocomplete="street-address" />
+          </div>
+          <div>
+            <label class="field-label" for="plz_ort">PLZ, Ort</label>
+            <input type="text" id="plz_ort" name="plz_ort" autocomplete="postal-code" placeholder="90402 Musterstadt" />
+          </div>
+          <div>
+            <label class="field-label" for="beruf">Beruf</label>
+            <input type="text" id="beruf" name="beruf" autocomplete="organization-title" />
+          </div>
+          <div>
+            <label class="field-label" for="telefon">Telefon</label>
+            <input type="tel" id="telefon" name="telefon" autocomplete="tel" />
+          </div>
+          <div>
+            <label class="field-label" for="mobil">Mobiltelefon</label>
+            <input type="tel" id="mobil" name="mobil" autocomplete="tel" />
+          </div>
+          <div class="full">
+            <label class="field-label" for="email">E-Mail-Adresse</label>
+            <input type="email" id="email" name="email" autocomplete="email" placeholder="name@beispiel.de" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Versicherung -->
+      <section class="section-card">
+        <h2>2. Versicherung &amp; Hauptversicherter</h2>
+        <div class="grid">
+          <div class="full">
+            <label class="field-label" for="krankenkasse">Krankenkasse / private Versicherung</label>
+            <input type="text" id="krankenkasse" name="krankenkasse" autocomplete="organization" />
+          </div>
+          <div class="full">
+            <label class="field-label">Versicherungsart</label>
+            <div class="option-row">
+              <label class="chip"><input type="radio" name="versicherungsart" value="gesetzlich" /> gesetzlich versichert</label>
+              <label class="chip"><input type="radio" name="versicherungsart" value="privat" /> privat versichert</label>
+              <label class="chip"><input type="checkbox" name="basistarif" value="ja" /> Basistarif</label>
+            </div>
+          </div>
+          <div class="full">
+            <label class="field-label">Pflegegrad (falls vorhanden)</label>
+            <div class="option-row">
+              <label class="chip"><input type="radio" name="pflegegrad" value="" checked /> keiner</label>
+              <label class="chip"><input type="radio" name="pflegegrad" value="1" /> 1</label>
+              <label class="chip"><input type="radio" name="pflegegrad" value="2" /> 2</label>
+              <label class="chip"><input type="radio" name="pflegegrad" value="3" /> 3</label>
+              <label class="chip"><input type="radio" name="pflegegrad" value="4" /> 4</label>
+              <label class="chip"><input type="radio" name="pflegegrad" value="5" /> 5</label>
+            </div>
+          </div>
+        </div>
+
+        <p style="font-size:0.84rem; color:var(--muted); margin:16px 0 8px;"><strong>Hauptversicherter</strong> (nur falls abweichend):</p>
+        <div class="grid">
+          <div>
+            <label class="field-label" for="hv_name">Name</label>
+            <input type="text" id="hv_name" name="hv_name" autocomplete="section-hv family-name" />
+          </div>
+          <div>
+            <label class="field-label" for="hv_vorname">Vorname</label>
+            <input type="text" id="hv_vorname" name="hv_vorname" autocomplete="section-hv given-name" />
+          </div>
+          <div>
+            <label class="field-label" for="hv_geb">Geburtsdatum</label>
+            <input type="date" id="hv_geb" name="hv_geb" autocomplete="section-hv bday" />
+          </div>
+          <div>
+            <label class="field-label" for="hv_strasse">Straße, Hausnummer</label>
+            <input type="text" id="hv_strasse" name="hv_strasse" autocomplete="section-hv street-address" />
+          </div>
+          <div class="full">
+            <label class="field-label" for="hv_plz_ort">PLZ, Ort</label>
+            <input type="text" id="hv_plz_ort" name="hv_plz_ort" autocomplete="section-hv postal-code" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Allgemeine Situation -->
+      <section class="section-card">
+        <h2>3. Allgemeine Situation</h2>
+        <div class="q-list" id="questionList"></div>
+
+        <div style="margin-top: 16px;">
+          <label class="field-label" for="letztes_roentgen">Wann war Ihre letzte Röntgenuntersuchung (falls erfolgt)?</label>
+          <input type="text" id="letztes_roentgen" name="letztes_roentgen" placeholder="z. B. März 2025 / unbekannt" />
+        </div>
+      </section>
+
+      <!-- Hinweise & Einwilligungen -->
+      <section class="section-card">
+        <h2>4. Hinweise zur Organisation &amp; Einwilligungen</h2>
+
+        <div class="info-box">
+          <strong>Bestellsystem &amp; Absagefrist:</strong> Unsere Praxis wird nach dem Bestellsystem geführt. Das bedeutet für Sie in der Regel nur geringe Wartezeiten. Um diese einzuhalten, benötigen wir Ihre Mithilfe. Bitte sagen Sie Ihre Termine spätestens <strong>24 Stunden vorher</strong> ab. Andernfalls müssen wir Ihnen eine Ausfallgebühr nach geltender Satzung berechnen.
+        </div>
+
+        <div class="info-box">
+          <strong>Hinweis für sozialversicherte Patienten:</strong> Laut Kassenvertrag soll bei Nichtvorlage der Krankenversicherungskarte eine Privatabrechnung erfolgen, wenn die Karte nicht spätestens 10 Tage nach Behandlungstermin beigebracht wird. Bitte vermeiden Sie diese Maßnahme!<br /><br />
+          <strong>Hinweis für privatversicherte und Beihilfeberechtigte Patienten:</strong> Die Rechnungsstellung erfolgt gemäß der Gebührenordnung für Zahnärzte/Ärzte. Erstattungseinschränkungen gemäß den Bestimmungen Ihres Versicherungstarifes oder restriktiver Beihilfeverordnungen können bei der Rechnungslegung nicht berücksichtigt werden. Material- u. Laborkosten werden gemäß GOZ §9 nach tatsächlichem Aufwand berechnet.
+        </div>
+
+        <label class="consent-check">
+          <input type="checkbox" id="consent_main" name="consent_main" required />
+          <span>
+            <strong>Richtigkeit, Datenschutz &amp; Schweigepflichtentbindung:</strong> Mit meiner Bestätigung versichere ich die Vollständigkeit und Richtigkeit meiner Angaben. Meine Angaben unterliegen der ärztlichen Schweigepflicht gem. §203 StGB sowie den strengen Bestimmungen des Datenschutzes. Der Speicherung meiner Daten stimme ich zu. Ich entbinde im Falle einer Weiter- bzw. Mitbehandlung anderer Ärztinnen/Ärzte die <strong>behandelnden Ärztinnen und Ärzte der Praxis</strong> von der Schweigepflicht und erkläre mich einverstanden, dass erforderliche Behandlungsunterlagen sowie Auskünfte auf Anforderung übermittelt werden. Änderungen meiner Adresse, Personalien sowie meines Gesundheitszustandes teile ich rechtzeitig mit. *
+          </span>
+        </label>
+
+        <div class="info-box" style="background:#fff;">
+          <strong>Recall:</strong> Ich möchte den „Recall-Service“ Ihrer Praxis in Anspruch nehmen. Bitte erinnern Sie mich in regelmäßigen Abständen an einen Untersuchungstermin per:
+          <div class="option-row" style="margin-top:8px;">
+            <label class="chip"><input type="checkbox" name="recall_email" value="ja" /> E-Mail</label>
+            <label class="chip"><input type="checkbox" name="recall_brief" value="ja" /> Brief</label>
+          </div>
+          <div style="font-size:0.8rem; color:var(--muted); margin-top:6px;">Die Teilnahme am Recall kann ich jederzeit widerrufen.</div>
+        </div>
+
+        <label class="consent-check">
+          <input type="checkbox" id="consent_photo" name="consent_photo" />
+          <span>
+            <strong>Lichtbild (optional):</strong> Hiermit erkläre ich mich einverstanden, dass mein Lichtbild in meiner Patientenakte in der Praxissoftware hinterlegt wird. Dies dient ausschließlich als zusätzlicher Wiedererkennungswert zur Dokumentationserleichterung. Mein Lichtbild wird nach Datenschutzrichtlinien nicht an Dritte weitergeleitet.
+          </span>
+        </label>
+
+        <div class="grid" style="margin-top:14px;">
+          <div>
+            <label class="field-label" for="datum_heute">Datum *</label>
+            <input type="date" id="datum_heute" name="datum_heute" required />
+          </div>
+          <div>
+            <label class="field-label" for="signatur_name">Name Patient / gesetzl. Vertreter *</label>
+            <input type="text" id="signatur_name" name="signatur_name" autocomplete="name" required placeholder="Vor- und Nachname" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">QR-Code erstellen</button>
+          <button type="button" class="btn btn-outline" id="resetRequestBtn">Zurücksetzen</button>
+        </div>
+      </section>
+    </form>
+
+    <!-- QR Code Result Panel -->
+    <section class="section-card" id="resultPanel">
+      <h2>Ihr Anamnese-QR-Code</h2>
+      <p class="meta-line">Bitte zeigen Sie diesen QR-Code kurz an der Anmeldung vor.</p>
+
+      <div class="qr-box">
+        <div id="qrCanvasContainer">
+          <svg id="qrPlaceholderSvg" viewBox="0 0 21 21" shape-rendering="crispEdges" aria-label="QR-Code">
+            <rect width="21" height="21" fill="#ffffff"/>
+            <path d="M0,0h7v7h-7zM1,1v5h5v-5zM2,2h3v3h-3z M14,0h7v7h-7zM15,1v5h5v-5zM16,2h3v3h-3z M0,14h7v7h-7zM1,15v5h5v-5zM2,16h3v3h-3z" fill="#1e2430"/>
+            <rect x="9" y="1" width="1" height="2" fill="#1e2430"/>
+            <rect x="11" y="2" width="2" height="1" fill="#1e2430"/>
+            <rect x="8" y="4" width="3" height="1" fill="#1e2430"/>
+            <rect x="10" y="6" width="2" height="2" fill="#1e2430"/>
+            <rect x="2" y="9" width="2" height="2" fill="#1e2430"/>
+            <rect x="5" y="8" width="1" height="3" fill="#1e2430"/>
+            <rect x="8" y="9" width="3" height="1" fill="#1e2430"/>
+            <rect x="12" y="8" width="2" height="3" fill="#1e2430"/>
+            <rect x="15" y="9" width="3" height="1" fill="#1e2430"/>
+            <rect x="19" y="8" width="2" height="2" fill="#1e2430"/>
+            <rect x="9" y="12" width="2" height="2" fill="#1e2430"/>
+            <rect x="13" y="12" width="2" height="1" fill="#1e2430"/>
+            <rect x="16" y="12" width="2" height="2" fill="#1e2430"/>
+            <rect x="9" y="16" width="1" height="3" fill="#1e2430"/>
+            <rect x="11" y="15" width="2" height="2" fill="#1e2430"/>
+            <rect x="14" y="16" width="2" height="2" fill="#1e2430"/>
+            <rect x="17" y="15" width="3" height="2" fill="#1e2430"/>
+            <rect x="13" y="19" width="4" height="1" fill="#1e2430"/>
+            <rect x="19" y="19" width="2" height="2" fill="#1e2430"/>
+          </svg>
+        </div>
+        <div class="qr-caption" id="qrCaption">An der Anmeldung vorzeigen</div>
+        <div class="qr-zoom-hint">Zum Vergrößern antippen</div>
+      </div>
+
+
+      <div class="actions" style="margin-top:16px;">
+        <button type="button" class="btn btn-outline" id="editAgainBtn">Angaben noch einmal bearbeiten</button>
+      </div>
+      <div style="margin-top:16px; text-align:right;">
+        <button type="button" id="toggleTestJsonBtn" style="background:none; border:none; color:#cbd5e1; font-size:0.72rem; cursor:pointer; padding:2px 4px;" title="Nur für Testzwecke">Test-Daten</button>
+      </div>
+      <div id="testJsonWrap" style="display:none; text-align:left; margin-top:8px; border:1px solid var(--border); border-radius:6px; padding:10px; background:#f8fafc;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+          <span style="font-size:0.78rem; font-weight:600; color:var(--navy);">QR-Nutzdaten (für Empfangs-HTML)</span>
+          <button type="button" id="copyTestJsonBtn" style="padding:4px 10px; font-size:0.75rem; border:1px solid var(--navy); background:#fff; color:var(--navy); border-radius:4px; cursor:pointer;">Kopieren</button>
+        </div>
+        <div id="testByteInfo" style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;"></div>
+        <pre id="testJsonOut" class="json-out" style="margin:0;"></pre>
+      </div>
+
+    </section>
+
+    <footer>
+      Musterpraxis &bull; Musterstraße 1 &bull; 90402 Musterstadt &bull; Neutrales Funktionsmuster
+    </footer>
+  </div>
+
+
+  <!-- Fullscreen QR Zoom Overlay -->
+  <div class="qr-zoom-overlay" id="qrZoomOverlay" role="dialog" aria-modal="true" aria-label="Vergrößerter QR-Code">
+    <div class="qr-zoom-card" id="qrZoomCard">
+      <div class="qr-zoom-qr" id="qrZoomContainer"></div>
+      <div class="qr-zoom-caption" id="qrZoomCaption">An der Anmeldung vorzeigen</div>
+    </div>
+    <button type="button" class="qr-zoom-close" id="closeQrZoomBtn">Schließen</button>
+  </div>
+
+  <!-- Confirmation Modal for Reset -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-box">
+      <h3 id="resetModalTitle">Eingaben wirklich zurücksetzen?</h3>
+      <p>Alle bisher eingetragenen Daten und Ihre Unterschrift werden unwiderruflich gelöscht. Möchten Sie wirklich neu beginnen?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="cancelResetBtn">Abbrechen</button>
+        <button type="button" class="btn btn-danger" id="confirmResetBtn">Ja, alles löschen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const OfflineQR = (() => {
+      function encode(text) {
+        if (typeof qrcode === "undefined") {
+          throw new Error("QR-Bibliothek konnte nicht geladen werden. Bitte Internetverbindung prüfen.");
+        }
+        const qr = qrcode(0, "L");
+        qr.addData(text, "Byte");
+        qr.make();
+        const size = qr.getModuleCount();
+        const version = Math.round((size - 17) / 4);
+        const bytes = new TextEncoder().encode(text).length;
+        return { qr, size, version, mask: "auto", bytes };
+      }
+
+      function toSvg(text, pxSize = 360) {
+        const { qr, size } = encode(text);
+        const margin = 4;
+        const total = size + margin * 2;
+        let paths = "";
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (qr.isDark(r, c)) {
+              paths += `M${c + margin},${r + margin}h1v1h-1z`;
+            }
+          }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${pxSize}" height="${pxSize}" shape-rendering="crispEdges" aria-label="Anamnese QR-Code"><rect width="${total}" height="${total}" fill="#ffffff"/><path d="${paths}" fill="#000000"/></svg>`;
+      }
+
+      return { encode, toSvg };
+    })();
+
+    const questions = [
+      { id: "blutdruck", label: "Hoher / Niedriger Blutdruck" },
+      { id: "gruener_star", label: "Grüner Star" },
+      { id: "asthma", label: "Asthma" },
+      { id: "lunge", label: "Lungenerkrankung" },
+      { id: "epilepsie", label: "Epilepsie" },
+      { id: "niere", label: "Nierenfunktionsstörung" },
+      { id: "allergien", label: "Allergien", detailLabel: "Wenn ja, welche?", placeholder: "z. B. Penicillin, Latex, Pollen" },
+      { id: "unvertraeglichkeit", label: "Sind bei Ihnen jemals Unverträglichkeiten gegen Medikamente oder Lokalanästhesie aufgetreten?" },
+      { id: "medikamente", label: "Nehmen Sie regelmäßig Medikamente ein?", detailLabel: "Wenn ja, welche und seit wann?", placeholder: "Medikament(e), Dosierung, seit wann" },
+      { id: "schwanger", label: "Sind Sie schwanger?", detailLabel: "Wenn ja, welche Woche?", placeholder: "z. B. 14. SSW" },
+      { id: "rauchen", label: "Rauchen Sie?" },
+      { id: "osteoporose", label: "Osteoporose / Bisphosphonate" },
+      { id: "bluterkrankung", label: "Leiden Sie unter Bluterkrankungen oder Blutgerinnungsstörung?" },
+      { id: "blutverduennung", label: "Nehmen Sie Medikamente zur künstlichen Blutverdünnung?", detailLabel: "Wenn ja, seit wann / welches?", placeholder: "z. B. Marcumar, Eliquis" },
+      { id: "herzinfarkt", label: "Herzinfarkt / Schlaganfall", detailLabel: "Wenn ja, wann?", placeholder: "z. B. 2021" },
+      { id: "antidepressiva", label: "Nehmen Sie Antidepressiva?" },
+      { id: "herzklappe", label: "Herzklappenersatz", detailLabel: "Wenn ja, seit wann?", placeholder: "Jahr / Monat" },
+      { id: "herzschrittmacher", label: "Herzschrittmacher" },
+      { id: "gelenkersatz", label: "Künstlicher Gelenkersatz" },
+      { id: "tbc", label: "Tuberkulose (TBC)" },
+      { id: "hiv_hep", label: "HIV / Hepatitis A / B / C" },
+      { id: "schilddruese", label: "Schilddrüsenerkrankung" },
+      { id: "rheuma", label: "Rheuma" },
+      { id: "diabetes", label: "Diabetes", detailLabel: "HbA1c-Wert (falls bekannt)", placeholder: "z. B. 6,4 %" }
+    ];
+
+    const listEl = document.getElementById("questionList");
+
+    questions.forEach((q) => {
+      const item = document.createElement("div");
+      item.className = "q-item";
+
+      const detailHtml = q.detailLabel
+        ? `<div class="q-detail" id="detail_${q.id}">
+             <label class="field-label" for="text_${q.id}">${q.detailLabel}</label>
+             <input type="text" id="text_${q.id}" name="detail_${q.id}" placeholder="${q.placeholder || ""}" />
+           </div>`
+        : "";
+
+      item.innerHTML = `
+        <div class="q-top">
+          <span class="q-text">${q.label}</span>
+          <div class="yn-group">
+            <label class="yn-btn" data-q="${q.id}" data-val="ja">
+              <input type="radio" name="q_${q.id}" value="ja" /> JA
+            </label>
+            <label class="yn-btn active-nein" data-q="${q.id}" data-val="nein">
+              <input type="radio" name="q_${q.id}" value="nein" checked /> NEIN
+            </label>
+          </div>
+        </div>
+        ${detailHtml}
+      `;
+      listEl.appendChild(item);
+    });
+
+    const setToday = () => {
+      document.getElementById("datum_heute").value = new Date().toISOString().split("T")[0];
+    };
+    setToday();
+
+    listEl.addEventListener("change", (e) => {
+      if (e.target.type === "radio") {
+        const qId = e.target.name.replace("q_", "");
+        const group = e.target.closest(".yn-group");
+        group.querySelectorAll(".yn-btn").forEach((btn) => {
+          btn.classList.remove("active-ja", "active-nein");
+          if (btn.querySelector("input").checked) {
+            btn.classList.add(btn.dataset.val === "ja" ? "active-ja" : "active-nein");
+          }
+        });
+        const detailEl = document.getElementById(`detail_${qId}`);
+        if (detailEl) {
+          detailEl.classList.toggle("visible", e.target.value === "ja");
+        }
+      }
+    });
+
+    // ---------------------------------------------------------
+    // Reset Confirmation Modal
+    // ---------------------------------------------------------
+    const resetModal = document.getElementById("resetModal");
+    document.getElementById("resetRequestBtn").addEventListener("click", () => {
+      resetModal.classList.add("open");
+    });
+    document.getElementById("cancelResetBtn").addEventListener("click", () => {
+      resetModal.classList.remove("open");
+    });
+    resetModal.addEventListener("click", (e) => {
+      if (e.target === resetModal) resetModal.classList.remove("open");
+    });
+    document.getElementById("confirmResetBtn").addEventListener("click", () => {
+      document.getElementById("anamnesisForm").reset();
+      setToday();
+      document.querySelectorAll(".yn-group").forEach((group) => {
+        group.querySelectorAll(".yn-btn").forEach((btn) => {
+          btn.classList.remove("active-ja", "active-nein");
+          if (btn.dataset.val === "nein") btn.classList.add("active-nein");
+        });
+      });
+      document.querySelectorAll(".q-detail").forEach((el) => el.classList.remove("visible"));
+      document.getElementById("resultPanel").classList.remove("visible");
+      resetModal.classList.remove("open");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("editAgainBtn").addEventListener("click", () => {
+      document.getElementById("resultPanel").classList.remove("visible");
+      document.getElementById("anamnesisForm").scrollIntoView({ behavior: "smooth" });
+    });
+
+    // ---------------------------------------------------------
+    // Form Submit -> Build compact JSON + Show QR Panel
+    // ---------------------------------------------------------
+    function sanitizeField(val) {
+      if (!val) return "";
+      return String(val).replace(/[|;~]/g, ",").replace(/\s+/g, " ").trim();
+    }
+
+    function buildCompactPayload(fd) {
+      const qMap = {
+        blutdruck: "bd", gruener_star: "gs", asthma: "as", lunge: "lu", epilepsie: "ep",
+        niere: "ni", allergien: "al", unvertraeglichkeit: "uv", medikamente: "me",
+        schwanger: "sw", rauchen: "ra", osteoporose: "os", bluterkrankung: "bk",
+        blutverduennung: "bv", herzinfarkt: "hi", antidepressiva: "ad", herzklappe: "hk",
+        herzschrittmacher: "hs", gelenkersatz: "ge", tbc: "tb", hiv_hep: "hh",
+        schilddruese: "sd", rheuma: "rh", diabetes: "di"
+      };
+
+      const vArtRaw = fd.get("versicherungsart");
+      const vaCode = vArtRaw === "gesetzlich" ? "g" : (vArtRaw === "privat" ? "p" : "");
+      const btCode = fd.get("basistarif") ? "1" : "";
+      const reCode = fd.get("recall_email") ? "1" : "";
+      const rbCode = fd.get("recall_brief") ? "1" : "";
+      const cpCode = fd.get("consent_photo") ? "1" : "";
+
+      const jaParts = [];
+      questions.forEach((q) => {
+        if (fd.get(`q_${q.id}`) === "ja") {
+          const code = qMap[q.id] || q.id;
+          const det = sanitizeField(fd.get(`detail_${q.id}`));
+          jaParts.push(det ? `${code}=${det}` : code);
+        }
+      });
+
+      const fields = [
+        "PD1",
+        sanitizeField(fd.get("datum_heute")),
+        sanitizeField(fd.get("nachname")),
+        sanitizeField(fd.get("vorname")),
+        sanitizeField(fd.get("geburtsdatum")),
+        sanitizeField(fd.get("geburtsort")),
+        sanitizeField(fd.get("geschlecht")),
+        sanitizeField(fd.get("strasse")),
+        sanitizeField(fd.get("plz_ort")),
+        sanitizeField(fd.get("beruf")),
+        sanitizeField(fd.get("telefon")),
+        sanitizeField(fd.get("mobil")),
+        sanitizeField(fd.get("email")),
+        sanitizeField(fd.get("krankenkasse")),
+        vaCode,
+        btCode,
+        sanitizeField(fd.get("pflegegrad")),
+        sanitizeField(fd.get("hv_name")),
+        sanitizeField(fd.get("hv_vorname")),
+        sanitizeField(fd.get("hv_geb")),
+        sanitizeField(fd.get("hv_strasse")),
+        sanitizeField(fd.get("hv_plz_ort")),
+        sanitizeField(fd.get("letztes_roentgen")),
+        reCode,
+        rbCode,
+        cpCode,
+        sanitizeField(fd.get("signatur_name")),
+        jaParts.join(";")
+      ];
+
+      while (fields.length > 1 && fields[fields.length - 1] === "") {
+        fields.pop();
+      }
+      return fields.join("|");
+    }
+
+    document.getElementById("anamnesisForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payloadStr = buildCompactPayload(fd);
+      lastQrJson = payloadStr;
+      const qrContainer = document.getElementById("qrCanvasContainer");
+      try {
+        qrContainer.innerHTML = OfflineQR.toSvg(payloadStr, 360);
+      } catch (err) {
+        qrContainer.innerHTML = `<div style="padding:16px; color:#b71c1c; font-size:0.86rem;">${err.message}</div>`;
+      }
+      document.getElementById("qrCaption").textContent =
+        `${fd.get("vorname") || ""} ${fd.get("nachname") || ""} – an der Anmeldung vorzeigen`;
+
+      // Populate hidden test payload box
+      const byteLen = new TextEncoder().encode(payloadStr).length;
+      document.getElementById("testJsonOut").textContent = payloadStr;
+      try {
+        const qInfo = OfflineQR.encode(payloadStr);
+        document.getElementById("testByteInfo").textContent = `Kompakt-Daten: ${byteLen} Bytes • QR-Version ${qInfo.version} (${qInfo.size}x${qInfo.size}) • Maske ${qInfo.mask}`;
+      } catch (_) {
+        document.getElementById("testByteInfo").textContent = `Kompakt-Daten: ${byteLen} Bytes`;
+      }
+      document.getElementById("testJsonWrap").style.display = "none";
+
+      const resultPanel = document.getElementById("resultPanel");
+      resultPanel.classList.add("visible");
+      resultPanel.scrollIntoView({ behavior: "smooth" });
+    });
+
+
+    // ---------------------------------------------------------
+    // Fullscreen QR Zoom Animation
+    // ---------------------------------------------------------
+    const qrBoxEl = document.querySelector(".qr-box");
+    const qrZoomOverlay = document.getElementById("qrZoomOverlay");
+    const qrZoomContainer = document.getElementById("qrZoomContainer");
+    const qrZoomCaption = document.getElementById("qrZoomCaption");
+    const closeQrZoomBtn = document.getElementById("closeQrZoomBtn");
+    let lastQrJson = "";
+
+    function openQrZoom() {
+      if (!lastQrJson) return;
+      try {
+        qrZoomContainer.innerHTML = OfflineQR.toSvg(lastQrJson, 600);
+      } catch (_) {
+        const svg = document.getElementById("qrCanvasContainer").querySelector("svg");
+        if (svg) qrZoomContainer.innerHTML = svg.outerHTML;
+      }
+      qrZoomCaption.textContent = document.getElementById("qrCaption").textContent;
+      qrZoomOverlay.classList.add("open");
+    }
+
+    function closeQrZoom() {
+      qrZoomOverlay.classList.remove("open");
+    }
+
+    if (qrBoxEl) {
+      qrBoxEl.addEventListener("click", openQrZoom);
+    }
+    closeQrZoomBtn.addEventListener("click", closeQrZoom);
+    qrZoomOverlay.addEventListener("click", (e) => {
+      if (e.target === qrZoomOverlay || e.target.closest("#qrZoomCard")) {
+        closeQrZoom();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && qrZoomOverlay.classList.contains("open")) {
+        closeQrZoom();
+      }
+    });
+
+    document.getElementById("toggleTestJsonBtn").addEventListener("click", () => {
+      const wrap = document.getElementById("testJsonWrap");
+      wrap.style.display = (wrap.style.display === "none") ? "block" : "none";
+    });
+    document.getElementById("copyTestJsonBtn").addEventListener("click", async () => {
+      const txt = document.getElementById("testJsonOut").textContent;
+      try {
+        await navigator.clipboard.writeText(txt);
+        const btn = document.getElementById("copyTestJsonBtn");
+        btn.textContent = "Kopiert!";
+        setTimeout(() => btn.textContent = "Kopieren", 1800);
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>
